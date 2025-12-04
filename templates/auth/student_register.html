@@ -1,0 +1,477 @@
+{% extends "layout.html" %}
+{% block title %}Register - Ventixe Events{% endblock %}
+{% block content %}
+<div class="glowing-auth-container">
+    <div class="glowing-box glowing-box-large">
+        <div class="glowing-inner-box">
+            <div class="glowing-form">
+                <h2>Student Registration</h2>
+                <form method="POST" action="{{ url_for('auth.register') }}" id="registrationForm">
+                    <input type="email" id="email" name="email" required value="{{ email or '' }}" placeholder="Email *">
+                    <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+                        <input type="text" id="verification_code" name="verification_code" required value="{{ verification_code or '' }}" placeholder="Enter Verification Code *" style="flex: 1;" maxlength="6" pattern="[0-9]{6}" inputmode="numeric">
+                        <button type="button" id="getCodeBtn" style="padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; cursor: pointer; white-space: nowrap; font-weight: 500; transition: all 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Get Code</button>
+                    </div>
+                    <div id="verificationMessage" style="display: none; padding: 10px; margin: 10px 0; border-radius: 5px;"></div>
+                    <div style="position: relative; margin-bottom: 10px;">
+                        <input type="password" id="password" name="password" required placeholder="Password * (Min 8 characters, uppercase, lowercase, number, special char)" style="width: 100%; padding-right: 45px; box-sizing: border-box;">
+                        <button type="button" id="togglePassword" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 8px; color: #667eea; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: color 0.3s;" title="Toggle password visibility" onmouseover="this.style.color='#764ba2'" onmouseout="this.style.color='#667eea'">
+                            <span id="eyeIcon">👁️</span>
+                        </button>
+                    </div>
+                    <div id="passwordStrength" style="display: none; padding: 10px; margin-bottom: 10px; border-radius: 5px; background: #f8f9fa;">
+                        <div style="font-size: 12px; font-weight: bold; margin-bottom: 5px;">Password Strength:</div>
+                        <div id="strengthBar" style="height: 5px; background: #e0e0e0; border-radius: 3px; margin-bottom: 8px; overflow: hidden;">
+                            <div id="strengthBarFill" style="height: 100%; width: 0%; background: #ff4444; transition: all 0.3s ease;"></div>
+                        </div>
+                        <div id="passwordRequirements" style="font-size: 11px; line-height: 1.6;">
+                            <div id="reqLength" style="color: #999;">○ At least 8 characters</div>
+                            <div id="reqUpper" style="color: #999;">○ One uppercase letter</div>
+                            <div id="reqLower" style="color: #999;">○ One lowercase letter</div>
+                            <div id="reqNumber" style="color: #999;">○ One number</div>
+                            <div id="reqSpecial" style="color: #999;">○ One special character (!@#$%^&*)</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+                        <input type="text" id="student_id" name="student_id" required value="{{ student_id or '' }}" placeholder="Student ID *" style="flex: 1;">
+                        <button type="button" id="fetchInfoBtn" style="padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; cursor: pointer; white-space: nowrap; font-weight: 500; transition: all 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">Fetch Info</button>
+                    </div>
+                    <style>
+                        #fetchInfoBtn:hover:not(:disabled),
+                        #getCodeBtn:hover:not(:disabled) {
+                            transform: translateY(-2px);
+                            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+                        }
+                        #fetchInfoBtn:disabled,
+                        #getCodeBtn:disabled {
+                            opacity: 0.6;
+                            cursor: not-allowed;
+                        }
+                    </style>
+                    <div id="studentInfoMessage" style="display: none; padding: 10px; margin: 10px 0; border-radius: 5px;"></div>
+                    <input type="hidden" id="full_name" name="full_name" value="{{ full_name or '' }}">
+                    <input type="hidden" id="department" name="department" value="{{ department or '' }}">
+                    <input type="hidden" id="phone" name="phone" value="{{ phone or '' }}">
+                    <input type="hidden" id="semester" name="semester" value="">
+                    <input type="submit" value="Register" id="submitBtn" />
+                    
+                    <!-- Loading Overlay -->
+                    <div id="loadingOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 9999; justify-content: center; align-items: center;">
+                        <div style="background: white; padding: 30px; border-radius: 10px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                            <div class="spinner" style="border: 4px solid #f3f3f3; border-top: 4px solid #667eea; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 15px;"></div>
+                            <p style="margin: 0; color: #333; font-size: 16px; font-weight: 500;">Fetching student information...</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Verification Modal -->
+                    <div id="verificationModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 10000; justify-content: center; align-items: center;">
+                        <div style="background: white; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+                            <h3 style="margin: 0 0 20px 0; color: #333; font-size: 22px; text-align: center;">Verify Your Details</h3>
+                            <div id="verificationDetails" style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                                <!-- Details will be populated here -->
+                            </div>
+                            <button type="button" id="verifyOkBtn" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: 500; transition: all 0.3s ease;">OK</button>
+                        </div>
+                    </div>
+                    
+                    <style>
+                        @keyframes spin {
+                            0% { transform: rotate(0deg); }
+                            100% { transform: rotate(360deg); }
+                        }
+                        #loadingOverlay, #verificationModal {
+                            display: flex;
+                        }
+                        #verificationDetails div {
+                            margin: 10px 0;
+                            padding: 8px 0;
+                            border-bottom: 1px solid #e0e0e0;
+                        }
+                        #verificationDetails div:last-child {
+                            border-bottom: none;
+                        }
+                        #verificationDetails strong {
+                            color: #667eea;
+                            display: inline-block;
+                            min-width: 120px;
+                        }
+                        #verifyOkBtn:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+                        }
+                    </style>
+                    <div class="glowing-btns">
+                        <span>
+                            Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fetchBtn = document.getElementById('fetchInfoBtn');
+    const getCodeBtn = document.getElementById('getCodeBtn');
+    const studentIdInput = document.getElementById('student_id');
+    const emailInput = document.getElementById('email');
+    const verificationCodeInput = document.getElementById('verification_code');
+    const passwordInput = document.getElementById('password');
+    const togglePasswordBtn = document.getElementById('togglePassword');
+    const eyeIcon = document.getElementById('eyeIcon');
+    const messageDiv = document.getElementById('studentInfoMessage');
+    
+    // Restrict verification code input to numbers only
+    verificationCodeInput.addEventListener('input', function(e) {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    });
+    
+    // Reset button state if email changes after code is sent
+    emailInput.addEventListener('input', function() {
+        if (codeSent) {
+            codeSent = false;
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            getCodeBtn.disabled = false;
+            getCodeBtn.textContent = 'Get Code';
+            verificationCodeInput.style.borderColor = '';
+        }
+    });
+    
+    // Toggle password visibility
+    togglePasswordBtn.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        // Toggle between eye icons
+        if (type === 'password') {
+            eyeIcon.textContent = '👁️';
+            eyeIcon.setAttribute('title', 'Show password');
+        } else {
+            eyeIcon.textContent = '🙈';
+            eyeIcon.setAttribute('title', 'Hide password');
+        }
+    });
+    
+    // Password strength validation
+    passwordInput.addEventListener('input', function() {
+        checkPasswordStrength(passwordInput.value);
+    });
+    
+    function checkPasswordStrength(password) {
+        const strengthDiv = document.getElementById('passwordStrength');
+        const strengthBarFill = document.getElementById('strengthBarFill');
+        const reqLength = document.getElementById('reqLength');
+        const reqUpper = document.getElementById('reqUpper');
+        const reqLower = document.getElementById('reqLower');
+        const reqNumber = document.getElementById('reqNumber');
+        const reqSpecial = document.getElementById('reqSpecial');
+        
+        if (password.length === 0) {
+            strengthDiv.style.display = 'none';
+            return;
+        }
+        
+        strengthDiv.style.display = 'block';
+        
+        // Check requirements
+        const hasLength = password.length >= 8;
+        const hasUpper = /[A-Z]/.test(password);
+        const hasLower = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+        
+        // Update requirement indicators
+        updateRequirement(reqLength, hasLength);
+        updateRequirement(reqUpper, hasUpper);
+        updateRequirement(reqLower, hasLower);
+        updateRequirement(reqNumber, hasNumber);
+        updateRequirement(reqSpecial, hasSpecial);
+        
+        // Calculate strength
+        const requirementsMet = [hasLength, hasUpper, hasLower, hasNumber, hasSpecial].filter(Boolean).length;
+        const strength = (requirementsMet / 5) * 100;
+        
+        // Update strength bar
+        strengthBarFill.style.width = strength + '%';
+        
+        // Update color based on strength
+        if (strength < 40) {
+            strengthBarFill.style.background = '#ff4444'; // Weak - Red
+        } else if (strength < 80) {
+            strengthBarFill.style.background = '#ffaa00'; // Medium - Orange
+        } else {
+            strengthBarFill.style.background = '#00C851'; // Strong - Green
+        }
+    }
+    
+    function updateRequirement(element, met) {
+        if (met) {
+            element.style.color = '#00C851';
+            element.textContent = element.textContent.replace('✓', '✓');
+        } else {
+            element.style.color = '#999';
+            element.textContent = element.textContent.replace('✓', '○');
+        }
+    }
+    const verificationMessageDiv = document.getElementById('verificationMessage');
+    const fullNameInput = document.getElementById('full_name');
+    const departmentInput = document.getElementById('department');
+    const phoneInput = document.getElementById('phone');
+    const semesterInput = document.getElementById('semester');
+    
+    // Track if code has been sent
+    let codeSent = false;
+    let countdownInterval = null;
+    
+    // Get Code / Verify button handler
+    getCodeBtn.addEventListener('click', async function() {
+        const email = emailInput.value.trim();
+        
+        if (!email) {
+            showVerificationMessage('Please enter your email address first', 'error');
+            return;
+        }
+        
+        // Basic email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            showVerificationMessage('Please enter a valid email address', 'error');
+            return;
+        }
+        
+        // If code has been sent, verify the code
+        if (codeSent) {
+            const code = verificationCodeInput.value.trim();
+            
+            if (!code) {
+                showVerificationMessage('Please enter the verification code', 'error');
+                return;
+            }
+            
+            if (code.length !== 6) {
+                showVerificationMessage('Verification code must be 6 digits', 'error');
+                return;
+            }
+            
+            getCodeBtn.disabled = true;
+            getCodeBtn.textContent = 'Verifying...';
+            verificationMessageDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/auth/verify-email-code', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email: email, code: code })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showVerificationMessage('Email verified successfully!', 'success');
+                    // Mark verification code input as verified (optional: add visual indicator)
+                    verificationCodeInput.style.borderColor = '#00C851';
+                    codeSent = false; // Reset to allow resending if needed
+                    getCodeBtn.textContent = 'Get Code';
+                } else {
+                    showVerificationMessage(data.error || 'Invalid or expired verification code. Please try again.', 'error');
+                    getCodeBtn.textContent = 'Verify';
+                }
+            } catch (error) {
+                showVerificationMessage('Error verifying code. Please try again.', 'error');
+                console.error('Error:', error);
+                getCodeBtn.textContent = 'Verify';
+            } finally {
+                getCodeBtn.disabled = false;
+            }
+            return;
+        }
+        
+        // Send verification code
+        getCodeBtn.disabled = true;
+        getCodeBtn.textContent = 'Sending...';
+        verificationMessageDiv.style.display = 'none';
+        
+        try {
+            const response = await fetch('/api/auth/send-verification-code', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email: email })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showVerificationMessage('Verification code sent to your email! Please check your inbox.', 'success');
+                codeSent = true;
+                getCodeBtn.textContent = 'Verify';
+                // Enable countdown timer
+                startCountdown(60);
+            } else {
+                showVerificationMessage(data.error || 'Failed to send verification code. Please try again.', 'error');
+            }
+        } catch (error) {
+            showVerificationMessage('Error sending verification code. Please try again.', 'error');
+            console.error('Error:', error);
+        } finally {
+            getCodeBtn.disabled = false;
+            if (!codeSent) {
+                getCodeBtn.textContent = 'Get Code';
+            }
+        }
+    });
+    
+    // Countdown timer for Get Code button
+    function startCountdown(seconds) {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+        }
+        
+        getCodeBtn.disabled = true;
+        let remaining = seconds;
+        getCodeBtn.textContent = `Resend in ${remaining}s`;
+        
+        countdownInterval = setInterval(() => {
+            remaining--;
+            if (remaining > 0) {
+                getCodeBtn.textContent = `Resend in ${remaining}s`;
+            } else {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                getCodeBtn.disabled = false;
+                if (codeSent) {
+                    getCodeBtn.textContent = 'Verify';
+                } else {
+                    getCodeBtn.textContent = 'Get Code';
+                }
+            }
+        }, 1000);
+    }
+    
+    function showVerificationMessage(message, type) {
+        verificationMessageDiv.textContent = message;
+        verificationMessageDiv.style.display = 'block';
+        verificationMessageDiv.style.backgroundColor = type === 'success' ? '#d4edda' : '#f8d7da';
+        verificationMessageDiv.style.color = type === 'success' ? '#155724' : '#721c24';
+        verificationMessageDiv.style.border = `1px solid ${type === 'success' ? '#c3e6cb' : '#f5c6cb'}`;
+        
+        // Auto-dismiss after 3 seconds
+        setTimeout(() => {
+            verificationMessageDiv.style.display = 'none';
+        }, 3000);
+    }
+    
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const verificationModal = document.getElementById('verificationModal');
+    const verificationDetails = document.getElementById('verificationDetails');
+    const verifyOkBtn = document.getElementById('verifyOkBtn');
+    
+    fetchBtn.addEventListener('click', async function() {
+        const studentId = studentIdInput.value.trim();
+        
+        if (!studentId) {
+            showMessage('Please enter a Student ID first', 'error');
+            return;
+        }
+        
+        fetchBtn.disabled = true;
+        fetchBtn.textContent = 'Fetching...';
+        messageDiv.style.display = 'none';
+        
+        // Show loading overlay
+        loadingOverlay.style.display = 'flex';
+        
+        try {
+            const response = await fetch('/api/auth/fetch-student-info', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ student_id: studentId })
+            });
+            
+            const data = await response.json();
+            
+            // Hide loading overlay
+            loadingOverlay.style.display = 'none';
+            
+            if (data.success && data.student) {
+                // Populate hidden fields with new field names
+                fullNameInput.value = data.student.student_name || '';
+                departmentInput.value = data.student.student_department || '';
+                semesterInput.value = data.student.student_semester || '';
+                
+                // Show verification modal with details
+                verificationDetails.innerHTML = `
+                    <div><strong>Student ID:</strong> <span>${data.student.student_id || 'N/A'}</span></div>
+                    <div><strong>Name:</strong> <span>${data.student.student_name || 'N/A'}</span></div>
+                    <div><strong>Department:</strong> <span>${data.student.student_department || 'N/A'}</span></div>
+                    <div><strong>Semester:</strong> <span>${data.student.student_semester || 'N/A'}</span></div>
+                `;
+                verificationModal.style.display = 'flex';
+            } else {
+                showMessage(data.error || 'Student not found in database', 'error');
+                fetchBtn.disabled = false;
+                fetchBtn.textContent = 'Fetch Info';
+            }
+        } catch (error) {
+            // Hide loading overlay on error
+            loadingOverlay.style.display = 'none';
+            showMessage('Error fetching student information. Please try again.', 'error');
+            console.error('Error:', error);
+            fetchBtn.disabled = false;
+            fetchBtn.textContent = 'Fetch Info';
+        }
+    });
+    
+    // Handle OK button click in verification modal
+    verifyOkBtn.addEventListener('click', function() {
+        verificationModal.style.display = 'none';
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = 'Fetch Info';
+        showMessage('Student information verified and saved!', 'success');
+    });
+    
+    function showMessage(message, type) {
+        messageDiv.textContent = message;
+        messageDiv.style.display = 'block';
+        messageDiv.style.backgroundColor = type === 'success' ? '#d4edda' : '#f8d7da';
+        messageDiv.style.color = type === 'success' ? '#155724' : '#721c24';
+        messageDiv.style.border = `1px solid ${type === 'success' ? '#c3e6cb' : '#f5c6cb'}`;
+        
+        // Auto-dismiss after 3 seconds
+        setTimeout(() => {
+            messageDiv.style.display = 'none';
+        }, 3000);
+    }
+    
+    // Form validation before submission
+    const registrationForm = document.getElementById('registrationForm');
+    registrationForm.addEventListener('submit', function(e) {
+        const password = passwordInput.value;
+        
+        // Check password strength
+        const hasLength = password.length >= 8;
+        const hasUpper = /[A-Z]/.test(password);
+        const hasLower = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+        
+        if (!hasLength || !hasUpper || !hasLower || !hasNumber || !hasSpecial) {
+            e.preventDefault();
+            showMessage('Password does not meet requirements. Please check the password strength indicator.', 'error');
+            passwordInput.focus();
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}
+

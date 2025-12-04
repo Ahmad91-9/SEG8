@@ -1,0 +1,96 @@
+/* Tablet adjustments for auth forms */
+@media (min-width: 641px) and (max-width: 768px) {
+    .glowing-auth-container {
+        padding: clamp(1rem, 3vw, 1.5rem);
+    }
+    
+    .glowing-box,
+    .glowing-box-large {
+        width: 70%;
+        max-width: 380px;
+        margin: 0 auto;
+    }
+    
+    .glowing-box-large {
+        max-width: 420px;
+    }
+    
+    .glowing-inner-box {
+        position: relative;
+        width: calc(100% - clamp(50px, 10vw, 60px));
+        height: auto;
+        min-height: auto;
+        padding: clamp(1rem, 3vw, 1.25rem);
+        margin: clamp(25px, 5vw, 30px);
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+    
+    .glowing-form {
+        width: 85%;
+        max-width: 100%;
+    }
+    
+    .glowing-form h2 {
+        font-size: clamp(1.25rem, 4vw, 1.5rem);
+    }
+    
+    .glowing-form input:not([type="submit"]) {
+        padding: clamp(0.75rem, 2vw, 0.875rem) clamp(1rem, 3vw, 1.25rem);
+        font-size: clamp(0.875rem, 2.5vw, 0.9375rem);
+        min-height: 44px;
+    }
+    
+    .glowing-form input[type="submit"] {
+        padding: clamp(0.875rem, 2.5vw, 1rem) clamp(1.25rem, 4vw, 1.5rem);
+        font-size: clamp(0.875rem, 2.5vw, 0.9375rem);
+        min-height: 44px;
+    }
+}
+
+/* Chart Responsive */
+@media (max-width: 768px) {
+    .chart-container {
+        height: 250px !important;
+    }
+}
+
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 998;
+    transition: var(--transition);
+}
+
+.sidebar-overlay.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@media (min-width: 1025px) {
+    .sidebar-overlay {
+        display: none !important;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .navbar,
+    .sidebar,
+    .footer,
+    .btn,
+    .mobile-menu-toggle {
+        display: none !important;
+    }
+    
+    .main-content {
+        padding-top: 0;
+        margin-left: 0;
+    }
+}

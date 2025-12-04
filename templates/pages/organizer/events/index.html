@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% block title %}My Assigned Events - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">My Assigned Events</h1>
+    
+    <!-- Filters -->
+    <div style="background: white; padding: 1.5rem; border-radius: 10px; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <form method="GET" action="{{ url_for('pages.organizer_events') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div>
+                <label for="status" style="display: block; margin-bottom: 0.5rem; color: #333; font-weight: 500;">Status</label>
+                <select id="status" name="status" style="width: 100%; padding: 0.8rem; border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; background: white;">
+                    <option value="">All Statuses</option>
+                    <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+                    <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    <option value="postponed" {% if status_filter == 'postponed' %}selected{% endif %}>Postponed</option>
+                </select>
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Filter</button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Events List -->
+    {% if events %}
+    <div class="events-list-table">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Date</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Capacity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>{{ event.title }}</td>
+                    <td>{{ event.start_date|format_datetime if event.start_date else 'N/A' }}</td>
+                    <td>{{ event.location }}</td>
+                    <td><span class="badge badge-{{ event.status }}">{{ event.status|title }}</span></td>
+                    <td>{{ event.registered or 0 }} / {{ event.capacity or '∞' }}</td>
+                    <td>
+                        <a href="{{ url_for('pages.event_details', event_id=event._id) }}" class="btn btn-primary btn-small">View Details</a>
+                        <a href="{{ url_for('pages.admin_events_manage') }}?edit={{ event._id }}" class="btn btn-secondary btn-small">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if pagination.total_pages > 1 %}
+    <div class="pagination" style="text-align: center; margin-top: 2rem;">
+        {% if pagination.has_prev %}
+        <a href="?page={{ pagination.prev_page }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-secondary">Previous</a>
+        {% endif %}
+        <span style="padding: 0 1rem;">Page {{ pagination.page }} of {{ pagination.total_pages }} ({{ pagination.total }} events)</span>
+        {% if pagination.has_next %}
+        <a href="?page={{ pagination.next_page }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-secondary">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <h4>No events found</h4>
+        <p style="color: var(--text-secondary, #666);">Try adjusting your filters</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

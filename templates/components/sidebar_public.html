@@ -1,0 +1,46 @@
+<aside class="sidebar sidebar-public" id="sidebar">
+    <div class="sidebar-content">
+        <div class="sidebar-header">
+            <h3 class="sidebar-title">Navigation</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{{ url_for('pages.landing') }}" class="sidebar-link {% if request.endpoint == 'pages.landing' %}active{% endif %}">
+                    <span class="icon">🏠</span>
+                    <span>Home</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('pages.events_grid') }}" class="sidebar-link {% if request.endpoint in ['pages.events_grid', 'pages.events_list', 'pages.event_details'] %}active{% endif %}">
+                    <span class="icon">🎉</span>
+                    <span>Events</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('pages.gallery') }}" class="sidebar-link {% if request.endpoint == 'pages.gallery' %}active{% endif %}">
+                    <span class="icon">📸</span>
+                    <span>Gallery</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('pages.feedback_form') }}" class="sidebar-link {% if request.endpoint == 'pages.feedback_form' %}active{% endif %}">
+                    <span class="icon">💬</span>
+                    <span>Feedback</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('auth.login') }}" class="sidebar-link {% if request.endpoint == 'auth.login' %}active{% endif %}">
+                    <span class="icon">🔐</span>
+                    <span>Login</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('auth.register') }}" class="sidebar-link {% if request.endpoint == 'auth.register' %}active{% endif %}">
+                    <span class="icon">📝</span>
+                    <span>Register</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</aside>
+

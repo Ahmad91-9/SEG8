@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block title %}Gallery Manager - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">Gallery Manager</h1>
+    <div class="gallery-manager">
+        <p>Upload and manage event photos. Events with images are listed below:</p>
+        <div class="gallery-grid">
+            {% for event in events %}
+            {% if event.image_url %}
+            <div class="gallery-item">
+                <img src="{{ event.image_url }}" alt="{{ event.title }}" class="gallery-image">
+                <div class="gallery-overlay">
+                    <h3>{{ event.title }}</h3>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

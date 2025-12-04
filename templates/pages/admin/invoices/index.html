@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block title %}Invoices - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">Invoices</h1>
+    {% if invoices %}
+    <div class="admin-table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <td>{{ invoice.event }}</td>
+                    <td>${{ invoice.amount }}</td>
+                    <td><span class="badge badge-{{ invoice.status }}">{{ invoice.status|title }}</span></td>
+                    <td>{{ invoice.created_at|format_datetime }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>No invoices found.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

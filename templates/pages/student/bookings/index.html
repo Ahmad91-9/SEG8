@@ -1,0 +1,55 @@
+{% extends "layout.html" %}
+{% block title %}My Bookings - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">My Bookings</h1>
+    
+    <div class="bookings-filters">
+        <a href="?status=" class="btn btn-secondary {% if not status_filter %}active{% endif %}">All</a>
+        <a href="?status=pending" class="btn btn-secondary {% if status_filter == 'pending' %}active{% endif %}">Pending</a>
+        <a href="?status=confirmed" class="btn btn-secondary {% if status_filter == 'confirmed' %}active{% endif %}">Confirmed</a>
+        <a href="?status=cancelled" class="btn btn-secondary {% if status_filter == 'cancelled' %}active{% endif %}">Cancelled</a>
+    </div>
+    
+    {% if bookings %}
+    <div class="bookings-list">
+        {% for booking in bookings %}
+        <div class="booking-card">
+            <div class="booking-header">
+                <h3>{{ booking.event.title if booking.event else 'Event' }}</h3>
+                <span class="badge badge-{{ booking.status }}">{{ booking.status|title }}</span>
+            </div>
+            <div class="booking-details">
+                <p><strong>Ticket Code:</strong> {{ booking.ticket_code }}</p>
+                <p><strong>Registered:</strong> {{ booking.created_at|format_datetime }}</p>
+                {% if booking.event %}
+                <p><strong>Event Date:</strong> {{ booking.event.start_date|format_datetime }}</p>
+                <p><strong>Location:</strong> {{ booking.event.location }}</p>
+                {% endif %}
+            </div>
+            <div class="booking-actions">
+                <a href="{{ url_for('pages.student_tickets') }}" class="btn btn-primary btn-small">View Ticket</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if pagination.total_pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="?page={{ pagination.prev_page }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-secondary">Previous</a>
+        {% endif %}
+        <span>Page {{ pagination.page }} of {{ pagination.total_pages }}</span>
+        {% if pagination.has_next %}
+        <a href="?page={{ pagination.next_page }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-secondary">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="no-bookings">
+        <p>No bookings found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

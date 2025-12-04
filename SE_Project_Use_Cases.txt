@@ -1,0 +1,749 @@
+================================================================================
+       CAMPUS EVENT MANAGEMENT & CROWD PREDICTION SYSTEM
+                    USE CASES SPECIFICATION
+================================================================================
+
+Project: Campus Event Management & Crowd Prediction System
+Course: Software Engineering
+Group: 8 and 12
+University: UOS (University of Sargodha)
+
+================================================================================
+                         TABLE OF CONTENTS
+================================================================================
+1. System Actors
+2. Use Cases by Actor
+3. Use Cases by Module
+4. Detailed Use Case List
+5. Use Case Relationships (Include, Extend, Generalization)
+6. Use Case Diagrams Required
+
+================================================================================
+                         1. SYSTEM ACTORS
+================================================================================
+
+PRIMARY ACTORS (Human Users):
+-----------------------------
+1. Guest/Visitor (Unauthenticated User)
+2. Student (Registered User)
+3. Event Organizer
+4. Staff Member
+5. Manager
+6. System Administrator (Admin)
+
+SECONDARY ACTORS (External Systems):
+------------------------------------
+7. Email System (SMTP Server)
+8. Database System (MongoDB)
+9. ML Prediction Engine
+10. QR Code Scanner Device
+11. Notification Service
+
+ACTOR HIERARCHY (Generalization):
+---------------------------------
+                    [User]
+                       |
+        +--------------+--------------+
+        |              |              |
+    [Guest]      [Authenticated]  [System]
+                       |
+        +--------------+--------------+
+        |              |              |
+   [Student]    [Staff Member]   [Organizer]
+                       |
+                  [Manager]
+                       |
+                   [Admin]
+
+Note: Higher-level actors inherit all use cases from lower levels.
+
+================================================================================
+                    2. USE CASES BY ACTOR
+================================================================================
+
+--------------------------------------------------------------------------------
+ACTOR: GUEST (Unauthenticated User)
+--------------------------------------------------------------------------------
+UC-G01: View Landing Page
+UC-G02: View Events List
+UC-G03: View Event Details
+UC-G04: Search Events
+UC-G05: Filter Events by Category
+UC-G06: View Event Gallery
+UC-G07: Submit Public Feedback
+UC-G08: Register as Student
+UC-G09: Login to System
+UC-G10: View About/Contact Page
+
+--------------------------------------------------------------------------------
+ACTOR: STUDENT (Authenticated User)
+--------------------------------------------------------------------------------
+Inherits all Guest use cases plus:
+
+UC-S01: View Student Dashboard/Profile
+UC-S02: Edit Profile Information
+UC-S03: Register for Event
+UC-S04: Cancel Event Registration
+UC-S05: View My Bookings
+UC-S06: View My Tickets
+UC-S07: Download/Print Ticket
+UC-S08: Submit Event Feedback
+UC-S09: View Registration History
+UC-S10: Receive Event Notifications
+UC-S11: Set Notification Preferences
+UC-S12: Logout from System
+UC-S13: Change Password
+UC-S14: Request Password Reset
+UC-S15: Verify Email Address
+UC-S16: View Upcoming Events
+UC-S17: Add Event to Personal Calendar
+UC-S18: Share Event on Social Media
+
+--------------------------------------------------------------------------------
+ACTOR: EVENT ORGANIZER
+--------------------------------------------------------------------------------
+Inherits all Student use cases plus:
+
+UC-O01: Create New Event
+UC-O02: Edit Event Details
+UC-O03: Cancel Event
+UC-O04: Postpone Event
+UC-O05: Set Event Capacity
+UC-O06: Set Event Category
+UC-O07: Upload Event Image
+UC-O08: View Event Registrations
+UC-O09: View Crowd Prediction for Event
+UC-O10: View Event Analytics
+UC-O11: Respond to Event Feedback
+UC-O12: Send Event Announcement
+UC-O13: Manage Event Gallery
+UC-O14: View Attendance Report
+UC-O15: Check Venue Availability
+UC-O16: Request Venue Booking
+
+--------------------------------------------------------------------------------
+ACTOR: STAFF MEMBER
+--------------------------------------------------------------------------------
+Inherits all Organizer use cases plus:
+
+UC-ST01: Approve/Reject Registrations
+UC-ST02: Check-in Attendees (Scan QR)
+UC-ST03: Mark Attendance Manually
+UC-ST04: View All Bookings
+UC-ST05: Generate Event Reports
+UC-ST06: View Real-time Attendance
+UC-ST07: Handle On-site Issues
+UC-ST08: Verify Ticket Validity
+UC-ST09: View Event Calendar
+UC-ST10: Manage Event Check-in
+
+--------------------------------------------------------------------------------
+ACTOR: MANAGER
+--------------------------------------------------------------------------------
+Inherits all Staff use cases plus:
+
+UC-M01: View Financial Dashboard
+UC-M02: Generate Financial Reports
+UC-M03: View Revenue Analytics
+UC-M04: Manage Event Categories
+UC-M05: View All Events Statistics
+UC-M06: Export Reports (PDF/CSV)
+UC-M07: View Student Statistics
+UC-M08: Manage Venues
+UC-M09: Configure Venue Capacities
+UC-M10: View Prediction Accuracy Reports
+UC-M11: Approve High-Value Events
+
+--------------------------------------------------------------------------------
+ACTOR: SYSTEM ADMINISTRATOR (Admin)
+--------------------------------------------------------------------------------
+Inherits all Manager use cases plus:
+
+UC-A01: Manage User Accounts
+UC-A02: Create Admin/Staff Users
+UC-A03: Assign User Roles
+UC-A04: Deactivate User Accounts
+UC-A05: View System Audit Log
+UC-A06: Configure System Settings
+UC-A07: Manage Email Templates
+UC-A08: View System Health
+UC-A09: Backup Database
+UC-A10: Restore Database
+UC-A11: Manage Notification Settings
+UC-A12: Configure ML Model Parameters
+UC-A13: View All Feedback
+UC-A14: Moderate Content
+UC-A15: Manage Inbox Messages
+UC-A16: Delete Events
+UC-A17: Override Venue Conflicts
+UC-A18: Generate System Reports
+
+--------------------------------------------------------------------------------
+ACTOR: SYSTEM (Automated)
+--------------------------------------------------------------------------------
+UC-SYS01: Generate QR Code for Ticket
+UC-SYS02: Send Email Notification
+UC-SYS03: Calculate Crowd Prediction
+UC-SYS04: Detect Venue Conflicts
+UC-SYS05: Send Event Reminders
+UC-SYS06: Update Event Status Automatically
+UC-SYS07: Calculate Revenue Statistics
+UC-SYS08: Generate Dashboard Data
+UC-SYS09: Validate User Credentials
+UC-SYS10: Manage User Sessions
+UC-SYS11: Cache Frequently Accessed Data
+UC-SYS12: Log System Activities
+UC-SYS13: Process Feedback Analytics
+UC-SYS14: Update Attendance Predictions
+UC-SYS15: Archive Completed Events
+
+
+================================================================================
+                    3. USE CASES BY MODULE
+================================================================================
+
+--------------------------------------------------------------------------------
+MODULE 1: AUTHENTICATION & USER MANAGEMENT (15 Use Cases)
+--------------------------------------------------------------------------------
+UC-AUTH-01: Register New Student Account
+UC-AUTH-02: Login with Email/Password
+UC-AUTH-03: Admin Login
+UC-AUTH-04: Logout from System
+UC-AUTH-05: Verify Email Address
+UC-AUTH-06: Send Verification Code
+UC-AUTH-07: Request Password Reset
+UC-AUTH-08: Reset Password with Token
+UC-AUTH-09: Change Password
+UC-AUTH-10: View User Profile
+UC-AUTH-11: Edit User Profile
+UC-AUTH-12: Deactivate Account
+UC-AUTH-13: Create Staff/Admin User
+UC-AUTH-14: Assign User Role
+UC-AUTH-15: Manage User Permissions
+
+--------------------------------------------------------------------------------
+MODULE 2: EVENT MANAGEMENT (18 Use Cases)
+--------------------------------------------------------------------------------
+UC-EVT-01: Create New Event
+UC-EVT-02: Edit Event Details
+UC-EVT-03: Delete Event
+UC-EVT-04: Publish Event (Draft → Active)
+UC-EVT-05: Cancel Event
+UC-EVT-06: Postpone Event
+UC-EVT-07: Complete Event
+UC-EVT-08: View Event Details
+UC-EVT-09: List All Events
+UC-EVT-10: Search Events
+UC-EVT-11: Filter Events by Category
+UC-EVT-12: Filter Events by Status
+UC-EVT-13: Filter Events by Date
+UC-EVT-14: Sort Events
+UC-EVT-15: View Event Calendar
+UC-EVT-16: Clone Event as Template
+UC-EVT-17: Upload Event Image
+UC-EVT-18: View Featured Events
+
+--------------------------------------------------------------------------------
+MODULE 3: REGISTRATION & BOOKING (12 Use Cases)
+--------------------------------------------------------------------------------
+UC-REG-01: Register for Event
+UC-REG-02: Cancel Registration
+UC-REG-03: View My Registrations
+UC-REG-04: View Registration Details
+UC-REG-05: Approve Registration
+UC-REG-06: Reject Registration
+UC-REG-07: View All Registrations (Admin)
+UC-REG-08: Filter Registrations by Event
+UC-REG-09: Filter Registrations by Status
+UC-REG-10: Join Waitlist
+UC-REG-11: Leave Waitlist
+UC-REG-12: Promote from Waitlist
+
+--------------------------------------------------------------------------------
+MODULE 4: TICKET MANAGEMENT (10 Use Cases)
+--------------------------------------------------------------------------------
+UC-TKT-01: Generate Ticket
+UC-TKT-02: Generate QR Code
+UC-TKT-03: View My Tickets
+UC-TKT-04: Download Ticket (PDF)
+UC-TKT-05: Print Ticket
+UC-TKT-06: Scan QR Code (Check-in)
+UC-TKT-07: Validate Ticket
+UC-TKT-08: Revoke Ticket
+UC-TKT-09: Transfer Ticket
+UC-TKT-10: Send Ticket via Email
+
+--------------------------------------------------------------------------------
+MODULE 5: CROWD PREDICTION (AI/ML) (10 Use Cases)
+--------------------------------------------------------------------------------
+UC-PRED-01: Collect Historical Attendance Data
+UC-PRED-02: Train Prediction Model
+UC-PRED-03: Predict Event Attendance
+UC-PRED-04: Display Prediction to Organizer
+UC-PRED-05: Analyze Influencing Factors
+UC-PRED-06: Track Prediction Accuracy
+UC-PRED-07: Recommend Resources Based on Prediction
+UC-PRED-08: Identify Attendance Trends
+UC-PRED-09: Compare Predicted vs Actual
+UC-PRED-10: Generate Prediction Report
+
+--------------------------------------------------------------------------------
+MODULE 6: VENUE MANAGEMENT (9 Use Cases)
+--------------------------------------------------------------------------------
+UC-VEN-01: Add New Venue
+UC-VEN-02: Edit Venue Details
+UC-VEN-03: Delete Venue
+UC-VEN-04: View Venue Details
+UC-VEN-05: List All Venues
+UC-VEN-06: Check Venue Availability
+UC-VEN-07: Detect Venue Conflict
+UC-VEN-08: Book Venue for Event
+UC-VEN-09: View Venue Calendar
+
+--------------------------------------------------------------------------------
+MODULE 7: NOTIFICATION & REMINDER (11 Use Cases)
+--------------------------------------------------------------------------------
+UC-NTF-01: Send Registration Confirmation
+UC-NTF-02: Send Event Reminder (1 Day Before)
+UC-NTF-03: Send Event Reminder (1 Hour Before)
+UC-NTF-04: Send Event Update Notification
+UC-NTF-05: Send Cancellation Notification
+UC-NTF-06: Send Ticket Email
+UC-NTF-07: Send Announcement
+UC-NTF-08: Set Notification Preferences
+UC-NTF-09: Opt-out of Notifications
+UC-NTF-10: Send Push Notification
+UC-NTF-11: Send SMS Notification
+
+--------------------------------------------------------------------------------
+MODULE 8: FEEDBACK & RATING (8 Use Cases)
+--------------------------------------------------------------------------------
+UC-FDB-01: Submit Event Feedback
+UC-FDB-02: Rate Event (1-5 Stars)
+UC-FDB-03: View Event Feedback
+UC-FDB-04: View All Feedback (Admin)
+UC-FDB-05: Respond to Feedback
+UC-FDB-06: Moderate Feedback
+UC-FDB-07: Delete Inappropriate Feedback
+UC-FDB-08: View Feedback Analytics
+
+--------------------------------------------------------------------------------
+MODULE 9: ATTENDANCE TRACKING (7 Use Cases)
+--------------------------------------------------------------------------------
+UC-ATT-01: Check-in Attendee
+UC-ATT-02: Mark Manual Attendance
+UC-ATT-03: View Real-time Attendance
+UC-ATT-04: Generate Attendance Report
+UC-ATT-05: Export Attendance List
+UC-ATT-06: Track No-shows
+UC-ATT-07: View Attendance History
+
+--------------------------------------------------------------------------------
+MODULE 10: REPORTING & ANALYTICS (12 Use Cases)
+--------------------------------------------------------------------------------
+UC-RPT-01: View Dashboard Statistics
+UC-RPT-02: View Registration Trends
+UC-RPT-03: View Revenue Analytics
+UC-RPT-04: View Student Statistics
+UC-RPT-05: Generate Event Report
+UC-RPT-06: Generate Financial Report
+UC-RPT-07: Generate Attendance Report
+UC-RPT-08: Export Report as PDF
+UC-RPT-09: Export Report as CSV/Excel
+UC-RPT-10: View Comparative Analytics
+UC-RPT-11: Set Custom Date Range
+UC-RPT-12: Schedule Automated Reports
+
+--------------------------------------------------------------------------------
+MODULE 11: GALLERY MANAGEMENT (5 Use Cases)
+--------------------------------------------------------------------------------
+UC-GAL-01: View Event Gallery
+UC-GAL-02: Upload Event Photos
+UC-GAL-03: Delete Event Photos
+UC-GAL-04: Manage Gallery (Admin)
+UC-GAL-05: Download Gallery Images
+
+--------------------------------------------------------------------------------
+MODULE 12: SYSTEM ADMINISTRATION (10 Use Cases)
+--------------------------------------------------------------------------------
+UC-ADM-01: Configure System Settings
+UC-ADM-02: View Audit Log
+UC-ADM-03: Backup Database
+UC-ADM-04: Restore Database
+UC-ADM-05: View System Health
+UC-ADM-06: Manage Email Templates
+UC-ADM-07: Configure Notification Settings
+UC-ADM-08: Manage Categories
+UC-ADM-09: View Error Logs
+UC-ADM-10: Clear System Cache
+
+
+================================================================================
+                    4. DETAILED USE CASE LIST
+================================================================================
+
+Total Use Cases: 127
+
+--------------------------------------------------------------------------------
+MAIN USE CASES (For Use Case Diagrams)
+--------------------------------------------------------------------------------
+
+#   | Use Case ID  | Use Case Name                        | Primary Actor  | Priority
+----|--------------|--------------------------------------|----------------|----------
+1   | UC-001       | Register Student Account             | Guest          | High
+2   | UC-002       | Login to System                      | Guest          | High
+3   | UC-003       | Logout from System                   | Student        | High
+4   | UC-004       | View Events                          | Guest          | High
+5   | UC-005       | Search/Filter Events                 | Guest          | High
+6   | UC-006       | View Event Details                   | Guest          | High
+7   | UC-007       | Register for Event                   | Student        | High
+8   | UC-008       | Cancel Registration                  | Student        | Medium
+9   | UC-009       | View My Bookings                     | Student        | High
+10  | UC-010       | View My Tickets                      | Student        | High
+11  | UC-011       | Download Ticket                      | Student        | Medium
+12  | UC-012       | Submit Feedback                      | Student        | High
+13  | UC-013       | View Profile                         | Student        | Medium
+14  | UC-014       | Edit Profile                         | Student        | Medium
+15  | UC-015       | Create Event                         | Organizer      | High
+16  | UC-016       | Edit Event                           | Organizer      | High
+17  | UC-017       | Delete Event                         | Admin          | Medium
+18  | UC-018       | Manage Event Status                  | Organizer      | High
+19  | UC-019       | View Event Registrations             | Organizer      | High
+20  | UC-020       | Approve/Reject Registration          | Staff          | High
+21  | UC-021       | Check-in Attendee (Scan QR)          | Staff          | High
+22  | UC-022       | View Real-time Attendance            | Staff          | High
+23  | UC-023       | Predict Event Attendance             | System         | High
+24  | UC-024       | View Crowd Prediction                | Organizer      | High
+25  | UC-025       | Detect Venue Conflict                | System         | High
+26  | UC-026       | Manage Venues                        | Manager        | High
+27  | UC-027       | Send Event Notification              | System         | High
+28  | UC-028       | Send Event Reminder                  | System         | High
+29  | UC-029       | View Dashboard                       | Admin          | High
+30  | UC-030       | Generate Reports                     | Manager        | High
+31  | UC-031       | Export Reports                       | Manager        | Medium
+32  | UC-032       | View Financial Analytics             | Manager        | High
+33  | UC-033       | Manage User Accounts                 | Admin          | High
+34  | UC-034       | Assign User Roles                    | Admin          | Medium
+35  | UC-035       | View Feedback Analytics              | Admin          | High
+36  | UC-036       | Manage Gallery                       | Organizer      | Medium
+37  | UC-037       | View Event Calendar                  | Staff          | Medium
+38  | UC-038       | Configure System Settings            | Admin          | Low
+39  | UC-039       | Backup/Restore Database              | Admin          | Low
+40  | UC-040       | View Audit Log                       | Admin          | Low
+
+
+================================================================================
+        5. USE CASE RELATIONSHIPS (Include, Extend, Generalization)
+================================================================================
+
+--------------------------------------------------------------------------------
+<<INCLUDE>> RELATIONSHIPS
+--------------------------------------------------------------------------------
+
+UC-001 (Register Account) --<<include>>--> UC-005 (Verify Email)
+UC-002 (Login) --<<include>>--> UC-SYS09 (Validate Credentials)
+UC-007 (Register for Event) --<<include>>--> UC-SYS01 (Generate QR Code)
+UC-007 (Register for Event) --<<include>>--> UC-SYS02 (Send Email Notification)
+UC-015 (Create Event) --<<include>>--> UC-025 (Detect Venue Conflict)
+UC-015 (Create Event) --<<include>>--> UC-023 (Predict Attendance)
+UC-021 (Check-in Attendee) --<<include>>--> UC-TKT-07 (Validate Ticket)
+UC-030 (Generate Reports) --<<include>>--> UC-RPT-11 (Set Date Range)
+
+--------------------------------------------------------------------------------
+<<EXTEND>> RELATIONSHIPS
+--------------------------------------------------------------------------------
+
+UC-008 (Cancel Registration) --<<extend>>--> UC-007 (Register for Event)
+UC-010 (Join Waitlist) --<<extend>>--> UC-007 (Register for Event)
+UC-011 (Download Ticket) --<<extend>>--> UC-010 (View Tickets)
+UC-NTF-02 (Send Reminder) --<<extend>>--> UC-007 (Register for Event)
+UC-031 (Export Reports) --<<extend>>--> UC-030 (Generate Reports)
+UC-TKT-09 (Transfer Ticket) --<<extend>>--> UC-010 (View Tickets)
+UC-FDB-05 (Respond to Feedback) --<<extend>>--> UC-012 (Submit Feedback)
+
+--------------------------------------------------------------------------------
+GENERALIZATION RELATIONSHIPS
+--------------------------------------------------------------------------------
+
+[View Events]
+    |
+    +---> View Events Grid
+    +---> View Events List
+    +---> View Events Calendar
+
+[Manage Event Status]
+    |
+    +---> Publish Event
+    +---> Cancel Event
+    +---> Postpone Event
+    +---> Complete Event
+
+[Generate Report]
+    |
+    +---> Generate Event Report
+    +---> Generate Financial Report
+    +---> Generate Attendance Report
+    +---> Generate Prediction Report
+
+[Send Notification]
+    |
+    +---> Send Email Notification
+    +---> Send Push Notification
+    +---> Send SMS Notification
+
+
+================================================================================
+            6. USE CASE DIAGRAMS REQUIRED
+================================================================================
+
+Based on your project requirements, you need to create the following use case diagrams:
+
+--------------------------------------------------------------------------------
+DIAGRAM 1: SYSTEM OVERVIEW USE CASE DIAGRAM (Main Diagram)
+--------------------------------------------------------------------------------
+Purpose: Show all actors and high-level use cases
+Actors: All actors (Guest, Student, Organizer, Staff, Manager, Admin, System)
+Use Cases: Top 40 main use cases
+Relationships: Show actor inheritance
+
+Recommended Layout:
+- Place System actor on right side
+- Place human actors on left side (hierarchically)
+- Group use cases by functional area
+- Show generalization between actors
+
+--------------------------------------------------------------------------------
+DIAGRAM 2: AUTHENTICATION & USER MANAGEMENT USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail user authentication and account management
+Actors: Guest, Student, Admin
+Use Cases:
+- UC-AUTH-01: Register Student Account
+- UC-AUTH-02: Login (Student)
+- UC-AUTH-03: Login (Admin)
+- UC-AUTH-04: Logout
+- UC-AUTH-05: Verify Email
+- UC-AUTH-07: Request Password Reset
+- UC-AUTH-08: Reset Password
+- UC-AUTH-09: Change Password
+- UC-AUTH-10: View Profile
+- UC-AUTH-11: Edit Profile
+- UC-AUTH-13: Create Staff/Admin User
+- UC-AUTH-14: Assign User Role
+
+Include Relationships:
+- Login <<include>> Validate Credentials
+- Register <<include>> Send Verification Email
+
+--------------------------------------------------------------------------------
+DIAGRAM 3: EVENT MANAGEMENT USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail event creation and management
+Actors: Guest, Student, Organizer, Admin, System
+Use Cases:
+- UC-EVT-01: Create Event
+- UC-EVT-02: Edit Event
+- UC-EVT-03: Delete Event
+- UC-EVT-04: Publish Event
+- UC-EVT-05: Cancel Event
+- UC-EVT-06: Postpone Event
+- UC-EVT-08: View Event Details
+- UC-EVT-09: List Events
+- UC-EVT-10: Search Events
+- UC-EVT-11: Filter Events
+- UC-EVT-15: View Calendar
+- UC-EVT-17: Upload Event Image
+
+Include Relationships:
+- Create Event <<include>> Check Venue Availability
+- Create Event <<include>> Predict Attendance
+
+--------------------------------------------------------------------------------
+DIAGRAM 4: REGISTRATION & BOOKING USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail event registration process
+Actors: Student, Staff, Admin, System
+Use Cases:
+- UC-REG-01: Register for Event
+- UC-REG-02: Cancel Registration
+- UC-REG-03: View My Registrations
+- UC-REG-05: Approve Registration
+- UC-REG-06: Reject Registration
+- UC-REG-07: View All Registrations
+- UC-REG-10: Join Waitlist
+- UC-REG-12: Promote from Waitlist
+
+Include Relationships:
+- Register for Event <<include>> Generate Ticket
+- Register for Event <<include>> Send Confirmation Email
+
+Extend Relationships:
+- Cancel Registration <<extend>> Register for Event
+- Join Waitlist <<extend>> Register for Event (when full)
+
+--------------------------------------------------------------------------------
+DIAGRAM 5: TICKET MANAGEMENT USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail ticket lifecycle
+Actors: Student, Staff, System
+Use Cases:
+- UC-TKT-01: Generate Ticket
+- UC-TKT-02: Generate QR Code
+- UC-TKT-03: View Tickets
+- UC-TKT-04: Download Ticket
+- UC-TKT-06: Scan QR (Check-in)
+- UC-TKT-07: Validate Ticket
+- UC-TKT-08: Revoke Ticket
+- UC-TKT-10: Send Ticket Email
+
+Include Relationships:
+- Generate Ticket <<include>> Generate QR Code
+- Scan QR <<include>> Validate Ticket
+
+--------------------------------------------------------------------------------
+DIAGRAM 6: CROWD PREDICTION USE CASE DIAGRAM (AI/ML Component)
+--------------------------------------------------------------------------------
+Purpose: Detail AI/ML crowd prediction module
+Actors: Organizer, Manager, Admin, System (ML Engine)
+Use Cases:
+- UC-PRED-01: Collect Historical Data
+- UC-PRED-02: Train Prediction Model
+- UC-PRED-03: Predict Attendance
+- UC-PRED-04: Display Prediction
+- UC-PRED-05: Analyze Factors
+- UC-PRED-06: Track Accuracy
+- UC-PRED-07: Recommend Resources
+- UC-PRED-08: Identify Trends
+- UC-PRED-09: Compare Predicted vs Actual
+- UC-PRED-10: Generate Prediction Report
+
+Include Relationships:
+- Predict Attendance <<include>> Analyze Factors
+- Train Model <<include>> Collect Historical Data
+
+--------------------------------------------------------------------------------
+DIAGRAM 7: VENUE MANAGEMENT & CONFLICT DETECTION USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail venue management and conflict detection
+Actors: Organizer, Manager, Admin, System
+Use Cases:
+- UC-VEN-01: Add Venue
+- UC-VEN-02: Edit Venue
+- UC-VEN-03: Delete Venue
+- UC-VEN-04: View Venue Details
+- UC-VEN-06: Check Availability
+- UC-VEN-07: Detect Conflict
+- UC-VEN-08: Book Venue
+- UC-VEN-09: View Venue Calendar
+
+Include Relationships:
+- Book Venue <<include>> Check Availability
+- Check Availability <<include>> Detect Conflict
+
+--------------------------------------------------------------------------------
+DIAGRAM 8: NOTIFICATION & REMINDER USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail notification system
+Actors: Student, Admin, System
+Use Cases:
+- UC-NTF-01: Send Registration Confirmation
+- UC-NTF-02: Send Reminder (1 Day)
+- UC-NTF-03: Send Reminder (1 Hour)
+- UC-NTF-04: Send Update Notification
+- UC-NTF-05: Send Cancellation Notice
+- UC-NTF-07: Send Announcement
+- UC-NTF-08: Set Preferences
+- UC-NTF-09: Opt-out
+
+Generalization:
+- Send Notification --> Email, Push, SMS
+
+--------------------------------------------------------------------------------
+DIAGRAM 9: FEEDBACK & RATING USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail feedback system
+Actors: Guest, Student, Organizer, Admin
+Use Cases:
+- UC-FDB-01: Submit Feedback
+- UC-FDB-02: Rate Event
+- UC-FDB-03: View Feedback
+- UC-FDB-04: View All Feedback
+- UC-FDB-05: Respond to Feedback
+- UC-FDB-06: Moderate Feedback
+- UC-FDB-08: View Analytics
+
+--------------------------------------------------------------------------------
+DIAGRAM 10: REPORTING & ANALYTICS USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail reporting functionality
+Actors: Organizer, Manager, Admin
+Use Cases:
+- UC-RPT-01: View Dashboard
+- UC-RPT-02: View Registration Trends
+- UC-RPT-03: View Revenue Analytics
+- UC-RPT-05: Generate Event Report
+- UC-RPT-06: Generate Financial Report
+- UC-RPT-07: Generate Attendance Report
+- UC-RPT-08: Export as PDF
+- UC-RPT-09: Export as CSV
+- UC-RPT-11: Set Date Range
+
+Include Relationships:
+- Generate Report <<include>> Set Date Range
+
+Extend Relationships:
+- Export as PDF <<extend>> Generate Report
+- Export as CSV <<extend>> Generate Report
+
+--------------------------------------------------------------------------------
+DIAGRAM 11: ADMIN/SYSTEM MANAGEMENT USE CASE DIAGRAM
+--------------------------------------------------------------------------------
+Purpose: Detail administrative functions
+Actors: Admin, System
+Use Cases:
+- UC-ADM-01: Configure Settings
+- UC-ADM-02: View Audit Log
+- UC-ADM-03: Backup Database
+- UC-ADM-04: Restore Database
+- UC-ADM-05: View System Health
+- UC-ADM-08: Manage Categories
+- UC-AUTH-13: Manage Users
+- UC-AUTH-14: Assign Roles
+
+
+================================================================================
+                    SUMMARY OF DIAGRAMS NEEDED
+================================================================================
+
+| #  | Diagram Name                              | Complexity | Priority |
+|----|-------------------------------------------|------------|----------|
+| 1  | System Overview (Main)                    | High       | Required |
+| 2  | Authentication & User Management          | Medium     | Required |
+| 3  | Event Management                          | High       | Required |
+| 4  | Registration & Booking                    | High       | Required |
+| 5  | Ticket Management                         | Medium     | Required |
+| 6  | Crowd Prediction (AI/ML)                  | Medium     | Required |
+| 7  | Venue Management & Conflict Detection     | Medium     | Required |
+| 8  | Notification & Reminder                   | Medium     | Required |
+| 9  | Feedback & Rating                         | Low        | Required |
+| 10 | Reporting & Analytics                     | Medium     | Required |
+| 11 | Admin/System Management                   | Low        | Optional |
+
+TOTAL: 10-11 Use Case Diagrams
+
+================================================================================
+                    TOOLS FOR CREATING DIAGRAMS
+================================================================================
+
+Recommended Tools:
+1. Draw.io (diagrams.net) - Free, online
+2. Lucidchart - Professional, cloud-based
+3. StarUML - Desktop application
+4. Visual Paradigm - Professional UML tool
+5. PlantUML - Text-based diagram generation
+6. Microsoft Visio - Enterprise tool
+
+================================================================================
+                    END OF USE CASES DOCUMENT
+================================================================================
+

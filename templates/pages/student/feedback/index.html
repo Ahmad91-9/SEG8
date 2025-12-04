@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block title %}Submit Feedback - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">Submit Feedback</h1>
+    
+    <div class="auth-card">
+        <form method="POST" action="{{ url_for('pages.student_feedback') }}" class="auth-form">
+            <div class="form-group">
+                <label for="event_id">Event *</label>
+                <select id="event_id" name="event_id" required>
+                    <option value="">Select an event</option>
+                    {% for event in events %}
+                    <option value="{{ event._id }}">{{ event.title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="score">Rating * (1-5 stars)</label>
+                <input type="number" id="score" name="score" min="1" max="5" required placeholder="1-5">
+            </div>
+            <div class="form-group">
+                <label for="comment">Comment</label>
+                <textarea id="comment" name="comment" placeholder="Your feedback..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Submit Feedback</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

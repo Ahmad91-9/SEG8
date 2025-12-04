@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block title %}Inbox - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">Inbox</h1>
+    {% if messages %}
+    <div class="messages-list">
+        {% for message in messages %}
+        <div class="message-card">
+            <div class="message-header">
+                <h3>{{ message.subject }}</h3>
+                <span class="badge badge-{{ message.status }}">{{ message.status|title }}</span>
+            </div>
+            <p><strong>From:</strong> {{ message.sender }}</p>
+            <p>{{ message.body }}</p>
+            <p class="message-date">{{ message.created_at|format_datetime }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No messages found.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

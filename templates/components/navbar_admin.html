@@ -1,0 +1,24 @@
+<nav class="navbar navbar-admin" id="navbar">
+    <div class="navbar-container">
+        <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Toggle Sidebar">
+            ☰
+        </button>
+        <a href="{{ url_for('pages.admin_dashboard') }}" class="navbar-logo">
+            <span class="logo-icon">V</span>
+            <span class="logo-text">Ventixe Admin</span>
+        </a>
+        <ul class="navbar-links" id="navbarLinks">
+            
+
+            <li class="logout-item desktop-only">
+                <form method="POST" action="{{ url_for('auth.logout') }}" class="logout-form">
+                    <button type="submit" class="btn-logout">
+                        <span class="logout-icon">🚪</span>
+                        <span class="logout-text">Logout</span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</nav>
+

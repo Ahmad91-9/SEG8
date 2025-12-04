@@ -1,0 +1,219 @@
+{% extends "layout.html" %}
+{% block title %}Organizer & Manager Management - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">Organizer & Manager Management</h1>
+    <p style="text-align: center; color: var(--text-secondary, #666); margin-bottom: 2rem;">
+        Manage organizers and managers for event assignments
+    </p>
+    
+    <!-- Add Organizer/Manager Button -->
+    <div style="text-align: center; margin-bottom: 2rem; position: relative; z-index: 10;">
+        <button id="addOrganizerBtn" type="button" style="display: inline-block; padding: 1rem 2rem; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white; border: none; border-radius: 50px; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3); transition: all 0.3s ease; pointer-events: auto; position: relative; z-index: 100;">
+            + Add Organizer/Manager
+        </button>
+    </div>
+    
+    <!-- Organizers/Managers List -->
+    {% if organizers %}
+    <div class="organizers-table-wrapper">
+        <table class="organizers-table">
+            <thead>
+                <tr>
+                    <th>Organizer ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Assigned Events</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for organizer in organizers %}
+                <tr>
+                    <td data-label="Organizer ID">{{ organizer.organizer_id|default('N/A') }}</td>
+                    <td data-label="Full Name">{{ organizer.full_name|default(organizer.username) }}</td>
+                    <td data-label="Email">{{ organizer.email }}</td>
+                    <td data-label="Role">{{ organizer.role|upper }}</td>
+                    <td data-label="Assigned Events">{{ organizer.assigned_events|default(0) }}</td>
+                    <td data-label="Status">{% if organizer.is_active %}Active{% else %}Inactive{% endif %}</td>
+                    <td data-label="Created">{{ organizer.created_at|format_date if organizer.created_at else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <h4>No organizers/managers found</h4>
+        <p style="color: var(--text-secondary, #666); margin-top: 1rem;">Organizers and managers will appear here when they are added.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Organizer/Manager Modal -->
+<div id="addOrganizerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 2rem; border-radius: 10px; max-width: 500px; width: 50%; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);">
+        <h3 style="margin-bottom: 1.5rem; color: var(--text-primary, #333);">Add Organizer/Manager</h3>
+        <form id="addOrganizerForm">
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary, #333); font-weight: 500;">Organizer ID:</label>
+                <input type="text" name="organizer_id" required 
+                       placeholder="Enter unique organizer ID"
+                       style="width: 100%; padding: 0.8rem; border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary, #333); font-weight: 500;">Full Name:</label>
+                <input type="text" name="full_name" required 
+                       placeholder="Enter full name"
+                       style="width: 100%; padding: 0.8rem; border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary, #333); font-weight: 500;">Email:</label>
+                <input type="email" name="email" required 
+                       placeholder="Enter email address"
+                       style="width: 100%; padding: 0.8rem; border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary, #333); font-weight: 500;">Username:</label>
+                <input type="text" name="username" required 
+                       placeholder="Enter username"
+                       style="width: 100%; padding: 0.8rem; border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary, #333); font-weight: 500;">Role:</label>
+                <select name="role" required 
+                        style="width: 100%; padding: 0.8rem; border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+                    <option value="organizer">Organizer</option>
+                    <option value="manager">Manager</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-primary, #333); font-weight: 500;">Password:</label>
+                <input type="password" name="password" required 
+                       placeholder="Enter password"
+                       style="width: 100%; padding: 0.8rem; border: 1px solid rgba(99, 102, 241, 0.2); border-radius: 8px; font-size: 1rem; box-sizing: border-box;">
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" id="cancelOrganizerBtn" 
+                        style="padding: 0.75rem 1.5rem; background: var(--bg-secondary, #f3f4f6); color: var(--text-primary, #333); border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                    Cancel
+                </button>
+                <button type="submit" 
+                        style="padding: 0.75rem 1.5rem; background: var(--primary-color, #6366f1); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                    Create Organizer/Manager
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Wait for DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add Organizer/Manager Modal
+        const addOrganizerBtn = document.getElementById('addOrganizerBtn');
+        const addOrganizerModal = document.getElementById('addOrganizerModal');
+        const cancelOrganizerBtn = document.getElementById('cancelOrganizerBtn');
+        const addOrganizerForm = document.getElementById('addOrganizerForm');
+        
+        console.log('Button element:', addOrganizerBtn);
+        console.log('Modal element:', addOrganizerModal);
+        
+        // Add hover effect to button and click handler
+        if (addOrganizerBtn) {
+            // Ensure button is clickable
+            addOrganizerBtn.style.pointerEvents = 'auto';
+            addOrganizerBtn.style.cursor = 'pointer';
+            
+            addOrganizerBtn.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+                this.style.boxShadow = '0 6px 20px rgba(99, 102, 241, 0.4)';
+            });
+            
+            addOrganizerBtn.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '0 4px 15px rgba(99, 102, 241, 0.3)';
+            });
+            
+            // Click handler
+            addOrganizerBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Button clicked!');
+                if (addOrganizerModal) {
+                    addOrganizerModal.style.display = 'flex';
+                    console.log('Modal should be visible now');
+                } else {
+                    console.error('Modal not found!');
+                }
+            });
+        } else {
+            console.error('Add Organizer Button not found!');
+        }
+        
+        // Cancel button handler
+        if (cancelOrganizerBtn && addOrganizerModal && addOrganizerForm) {
+            cancelOrganizerBtn.addEventListener('click', function() {
+                addOrganizerModal.style.display = 'none';
+                addOrganizerForm.reset();
+            });
+        }
+        
+        // Close modal when clicking outside
+        if (addOrganizerModal && addOrganizerForm) {
+            addOrganizerModal.addEventListener('click', function(e) {
+                if (e.target === addOrganizerModal) {
+                    addOrganizerModal.style.display = 'none';
+                    addOrganizerForm.reset();
+                }
+            });
+        }
+        
+        // Handle form submission
+        if (addOrganizerForm) {
+            addOrganizerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(addOrganizerForm);
+                const submitBtn = addOrganizerForm.querySelector('button[type="submit"]');
+                const originalText = submitBtn ? submitBtn.textContent : 'Create Organizer/Manager';
+                
+                if (submitBtn) {
+                    submitBtn.textContent = 'Creating...';
+                    submitBtn.disabled = true;
+                }
+                
+                fetch('/admin/organizers/add', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Organizer/Manager created successfully!');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + (data.message || 'Unknown error'));
+                        if (submitBtn) {
+                            submitBtn.textContent = originalText;
+                            submitBtn.disabled = false;
+                        }
+                    }
+                })
+                .catch(error => {
+                    alert('Error creating organizer/manager: ' + error);
+                    if (submitBtn) {
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
+                    }
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}
+

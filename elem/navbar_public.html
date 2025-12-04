@@ -1,0 +1,22 @@
+<nav class="navbar navbar-public" id="navbar">
+    <div class="navbar-container">
+        <a href="{{ url_for('pages.landing') }}" class="navbar-logo">
+            <span class="logo-icon">V</span>
+            <span class="logo-text">Ventixe Events</span>
+        </a>
+        <ul class="navbar-links" id="navbarLinks">
+            <li><a href="{{ url_for('pages.landing') }}" class="{% if request.endpoint == 'pages.landing' %}active{% endif %}">Home</a></li>
+            <li><a href="{{ url_for('pages.events_grid') }}" class="{% if request.endpoint in ['pages.events_grid', 'pages.events_list', 'pages.event_details'] %}active{% endif %}">Events</a></li>
+            <li><a href="{{ url_for('pages.gallery') }}" class="{% if request.endpoint == 'pages.gallery' %}active{% endif %}">Gallery</a></li>
+            <li><a href="{{ url_for('pages.feedback_form') }}" class="{% if request.endpoint == 'pages.feedback_form' %}active{% endif %}">Feedback</a></li>
+            <li><a href="{{ url_for('auth.login') }}" class="{% if request.endpoint == 'auth.login' %}active{% endif %}">Login</a></li>
+            <li><a href="{{ url_for('auth.register') }}" class="btn btn-primary">Register</a></li>
+        </ul>
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileMenu()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+</nav>
+

@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% block title %}Events - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">All Events</h1>
+    
+    <div class="events-filters">
+        <form method="GET" class="filter-form">
+            <input type="text" name="search" placeholder="Search events..." value="{{ search_query or '' }}" class="search-input">
+            <select name="category" class="category-select">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if current_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+    </div>
+    
+    {% if events %}
+    <div class="events-grid">
+        {% for event in events %}
+        <div class="event-card">
+            {% if event.image_url %}
+            <img src="{{ event.image_url }}" alt="{{ event.title }}" class="event-image">
+            {% else %}
+            <div class="event-image-placeholder">No Image</div>
+            {% endif %}
+            <div class="event-content">
+                <h3 class="event-title">{{ event.title }}</h3>
+                <p class="event-description">{{ event.description|truncate(100) }}</p>
+                <div class="event-meta">
+                    <span class="event-date">{{ event.start_date|format_date }}</span>
+                    <span class="event-location">{{ event.location }}</span>
+                </div>
+                <div class="event-status">
+                    <span class="badge badge-{{ event.status }}">{{ event.status|title }}</span>
+                </div>
+                <a href="{{ url_for('pages.event_details', event_id=event._id) }}" class="btn btn-primary btn-small">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if pagination.total_pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="?page={{ pagination.prev_page }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-secondary">Previous</a>
+        {% endif %}
+        <span>Page {{ pagination.page }} of {{ pagination.total_pages }}</span>
+        {% if pagination.has_next %}
+        <a href="?page={{ pagination.next_page }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-secondary">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="no-events">
+        <p>No events found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block title %}Student Management - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">Student Management</h1>
+    {% if students %}
+    <div class="events-table-wrapper">
+        <table class="events-table">
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Phone</th>
+                    <th>Registered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td data-label="Student ID">{{ student.student_id }}</td>
+                    <td data-label="Full Name">{{ student.full_name }}</td>
+                    <td data-label="Email">{{ student.email }}</td>
+                    <td data-label="Department">{{ student.department }}</td>
+                    <td data-label="Phone">{{ student.phone }}</td>
+                    <td data-label="Registered">{{ student.created_at|format_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>No students found.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

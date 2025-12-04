@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block title %}Feedback Analytics - Ventixe Events{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="section-title">Feedback Analytics</h1>
+    {% if feedback %}
+    <div class="feedback-list">
+        {% for item in feedback %}
+        <div class="feedback-card">
+            <div class="feedback-header">
+                <h3>{{ item.event.title if item.event else 'Event' }}</h3>
+                <div class="feedback-rating">
+                    {% for i in range(5) %}
+                    <span class="star {% if i < item.score %}filled{% endif %}">★</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <p><strong>Author:</strong> {{ item.author }}</p>
+            <p>{{ item.comment }}</p>
+            <p class="feedback-date">{{ item.submitted_at|format_datetime }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No feedback found.</p>
+    {% endif %}
+</div>
+{% endblock %}
+

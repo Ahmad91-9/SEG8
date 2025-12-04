@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block title %}Login - Ventixe Events{% endblock %}
+{% block content %}
+<div class="glowing-auth-container">
+    <div class="glowing-box">
+        <div class="glowing-inner-box">
+            <div class="glowing-form">
+                <h2>Student Login</h2>
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+                    <input type="email" id="email" name="email" required value="{{ email or '' }}" placeholder="your.email@university.edu">
+                    <input type="password" id="password" name="password" required placeholder="Enter your password">
+                    <input type="submit" value="Sign In" />
+                    <div class="glowing-btns">
+                        <span>
+                            Don't have an account? <a href="{{ url_for('auth.register') }}">Sign up</a>
+                        </span>
+                        <span>
+                            <a href="{{ url_for('auth.admin_login') }}">Admin Login</a>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

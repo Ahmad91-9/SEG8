@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+{% block title %}Ventixe Event Management System{% endblock %}
+{% block content %}
+<section class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Ventixe Event Management</h1>
+        <p class="hero-subtitle">Discover and register for amazing university events</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('pages.events_grid') }}" class="btn btn-primary btn-large">Browse Events</a>
+            {% if not session.user_id %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-large">Get Started</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-number" data-target="0">0</div>
+                <div class="stat-label">Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="0">0</div>
+                <div class="stat-label">Events</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="0">0</div>
+                <div class="stat-label">Active Events</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" data-target="0">0</div>
+                <div class="stat-label">Venues</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if featured_events %}
+<section class="featured-events-section">
+    <div class="container">
+        <h2 class="section-title">Featured Events</h2>
+        <div class="events-grid">
+            {% for event in featured_events %}
+            <div class="event-card">
+                {% if event.image_url %}
+                <img src="{{ event.image_url }}" alt="{{ event.title }}" class="event-image">
+                {% else %}
+                <div class="event-image-placeholder">No Image</div>
+                {% endif %}
+                <div class="event-content">
+                    <h3 class="event-title">{{ event.title }}</h3>
+                    <p class="event-description">{{ event.description|truncate(100) }}</p>
+                    <div class="event-meta">
+                        <span class="event-date">{{ event.start_date|format_date }}</span>
+                        <span class="event-location">{{ event.location }}</span>
+                    </div>
+                    <a href="{{ url_for('pages.event_details', event_id=event._id) }}" class="btn btn-primary btn-small">View Details</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<script>
+// Load stats asynchronously
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/landing/stats')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.data) {
+                const stats = data.data;
+                updateStat('statsGrid', 0, stats.total_students || 0);
+                updateStat('statsGrid', 1, stats.total_events || 0);
+                updateStat('statsGrid', 2, stats.active_events || 0);
+                updateStat('statsGrid', 3, stats.total_venues || 0);
+            }
+        })
+        .catch(error => console.error('Error loading stats:', error));
+});
+
+function updateStat(containerId, index, target) {
+    const container = document.getElementById(containerId);
+    const statCards = container.querySelectorAll('.stat-card');
+    if (statCards[index]) {
+        const numberEl = statCards[index].querySelector('.stat-number');
+        animateNumber(numberEl, target);
+    }
+}
+
+function animateNumber(element, target) {
+    const duration = 2000;
+    const start = 0;
+    const increment = target / (duration / 16);
+    let current = start;
+    
+    const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+            element.textContent = target;
+            clearInterval(timer);
+        } else {
+            element.textContent = Math.floor(current);
+        }
+    }, 16);
+}
+</script>
+{% endblock %}
+
